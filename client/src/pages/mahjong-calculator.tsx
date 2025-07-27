@@ -435,62 +435,61 @@ export default function MahjongCalculator() {
                     </RadioGroup>
                   </div>
 
+                  {/* Concealed Hand */}
+                  <div className="mb-4">
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="concealed"
+                        checked={winConditions.concealed}
+                        onCheckedChange={(checked) => 
+                          setWinConditions({...winConditions, concealed: !!checked})
+                        }
+                      />
+                      <Label htmlFor="concealed" className="text-sm">
+                        Concealed Hand (門前清)
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info size={14} className="inline ml-1 text-gray-400" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Hand has no exposed melds (chows, pungs, or kongs)</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </Label>
+                    </div>
+                  </div>
+
                   {/* Discard-specific options */}
                   {winConditions.winType === 'discard' && (
                     <div className="mb-4 p-3 bg-blue-50 rounded border border-blue-200">
-                      <div className="space-y-3">
-                        {/* Who discarded */}
-                        <div>
-                          <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                            Who discarded your winning tile?
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Info size={14} className="inline ml-1 text-gray-400" />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>This player pays double the points</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </Label>
-                          <Select
-                            value={winConditions.discardedBy || 'east'}
-                            onValueChange={(value: any) => 
-                              setWinConditions({...winConditions, discardedBy: value})
-                            }
-                          >
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="east">East Player (東家)</SelectItem>
-                              <SelectItem value="south">South Player (南家)</SelectItem>
-                              <SelectItem value="west">West Player (西家)</SelectItem>
-                              <SelectItem value="north">North Player (北家)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        {/* Concealed hand */}
-                        <div className="flex items-center space-x-2">
-                          <Checkbox
-                            id="concealed"
-                            checked={winConditions.concealed}
-                            onCheckedChange={(checked) => 
-                              setWinConditions({...winConditions, concealed: !!checked})
-                            }
-                          />
-                          <Label htmlFor="concealed" className="text-sm">
-                            Concealed Hand (門前清)
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Info size={14} className="inline ml-1 text-gray-400" />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>Hand has no exposed melds (chows, pungs, or kongs)</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </Label>
-                        </div>
+                      <div>
+                        <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                          Who discarded your winning tile?
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info size={14} className="inline ml-1 text-gray-400" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>This player pays double the points</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </Label>
+                        <Select
+                          value={winConditions.discardedBy || 'east'}
+                          onValueChange={(value: any) => 
+                            setWinConditions({...winConditions, discardedBy: value})
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="east">East Player (東家)</SelectItem>
+                            <SelectItem value="south">South Player (南家)</SelectItem>
+                            <SelectItem value="west">West Player (西家)</SelectItem>
+                            <SelectItem value="north">North Player (北家)</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
                   )}
