@@ -14,6 +14,7 @@ export interface WinConditions {
   playerPosition: WindValue;
   prevalentWind: WindValue;
   concealed: boolean;
+  kongs: number; // Number of kongs in the hand
 }
 
 export interface ScoringPattern {
@@ -41,18 +42,23 @@ export interface PaymentCalculation {
   totalReceived: number;
 }
 
+export interface Kong {
+  tileType: string; // e.g., "dots-1", "winds-east"
+  concealed: boolean;
+}
+
 export const TILE_NAMES = {
   dots: {
-    1: '1筒', 2: '2筒', 3: '3筒', 4: '4筒', 5: '5筒',
-    6: '6筒', 7: '7筒', 8: '8筒', 9: '9筒'
+    1: '1🀙', 2: '2🀚', 3: '3🀛', 4: '4🀜', 5: '5🀝',
+    6: '6🀞', 7: '7🀟', 8: '8🀠', 9: '9🀡'
   },
   bamboo: {
-    1: '1索', 2: '2索', 3: '3索', 4: '4索', 5: '5索',
-    6: '6索', 7: '7索', 8: '8索', 9: '9索'
+    1: '1🀐', 2: '2🀑', 3: '3🀒', 4: '4🀓', 5: '5🀔', 6: '6🀕',
+    7: '7🀖', 8: '8🀗', 9: '9🀘'
   },
   chars: {
-    1: '1萬', 2: '2萬', 3: '3萬', 4: '4萬', 5: '5萬',
-    6: '6萬', 7: '7萬', 8: '8萬', 9: '9萬'
+    1: '1🀇', 2: '2🀈', 3: '3🀉', 4: '4🀊', 5: '5🀋',
+    6: '6🀌', 7: '7🀍', 8: '8🀎', 9: '9🀏'
   },
   winds: {
     east: '東', south: '南', west: '西', north: '北'

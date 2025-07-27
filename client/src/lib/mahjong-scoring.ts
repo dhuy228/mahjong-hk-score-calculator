@@ -1,4 +1,4 @@
-import { Tile, WinConditions, ScoringResult, ScoringPattern, PaymentCalculation } from './mahjong-types';
+import { Tile, WinConditions, ScoringResult, ScoringPattern, PaymentCalculation, Kong } from './mahjong-types';
 
 export class MahjongScorer {
   private static readonly PATTERNS: ScoringPattern[] = [
@@ -92,24 +92,39 @@ export class MahjongScorer {
       faan: 13,
       description: 'Special hand with all terminals and honors',
       detected: false
+    },
+    {
+      name: '明槓',
+      englishName: 'Exposed Kong',
+      faan: 1,
+      description: 'Each exposed kong (melded from discard)',
+      detected: false
+    },
+    {
+      name: '暗槓',
+      englishName: 'Concealed Kong',
+      faan: 2,
+      description: 'Each concealed kong (self-drawn)',
+      detected: false
     }
   ];
 
   static scoreHand(tiles: Tile[], winConditions: WinConditions): ScoringResult {
-    if (tiles.length !== 14) {
+    const expectedTiles = 14 + winConditions.kongs; // Each kong adds 1 extra tile
+    if (tiles.length !== expectedTiles) {
       return {
         patterns: [],
         totalFaan: 0,
         baseScore: 0,
         finalScore: 0,
         isValidHand: false,
-        errorMessage: `Invalid hand size: ${tiles.length} tiles (expected 14)`
+        errorMessage: `Invalid hand size: ${tiles.length} tiles (expected ${expectedTiles} with ${winConditions.kongs} kong${winConditions.kongs !== 1 ? 's' : ''})`
       };
     }
 
     // Check for valid tile counts (max 4 of each type)
     const tileCounts = this.countTiles(tiles);
-    for (const [key, count] of tileCounts.entries()) {
+    for (const [key, count] of Array.from(tileCounts.entries())) {
       if (count > 4) {
         return {
           patterns: [],
@@ -229,11 +244,32 @@ export class MahjongScorer {
       return patterns; // Special hand, no other patterns count
     }
 
-    // Check for Seven Pairs
-    if (this.isSevenPairs(tiles)) {
+    // Detect and score kongs
+    const kongs = this.detectKongs(tiles);
+    const concealedKongs = kongs.filter(kong => kong.concealed);
+    const exposedKongs = kongs.filter(kong => !kong.concealed);
+
+    // Add faan for concealed kongs (2 faan each)
+    if (concealedKongs.length > 0) {
+      const concealedKongPattern = patterns.find(p => p.englishName === 'Concealed Kong')!;
+      concealedKongPattern.detected = true;
+      concealedKongPattern.faan = 2 * concealedKongs.length;
+      concealedKongPattern.description = `${concealedKongs.length} concealed kong${concealedKongs.length > 1 ? 's' : ''} (2 faan each)`;
+    }
+
+    // Add faan for exposed kongs (1 faan each)
+    if (exposedKongs.length > 0) {
+      const exposedKongPattern = patterns.find(p => p.englishName === 'Exposed Kong')!;
+      exposedKongPattern.detected = true;
+      exposedKongPattern.faan = 1 * exposedKongs.length;
+      exposedKongPattern.description = `${exposedKongs.length} exposed kong${exposedKongs.length > 1 ? 's' : ''} (1 faan each)`;
+    }
+
+    // Check for Seven Pairs (only if no kongs)
+    if (winConditions.kongs === 0 && this.isSevenPairs(tiles)) {
       patterns.find(p => p.englishName === 'Seven Pairs')!.detected = true;
-    } else {
-      // Check for regular hand patterns
+    } else if (winConditions.kongs === 0) {
+      // Check for regular hand patterns (only if no kongs for simplicity)
       const melds = this.findMelds(tiles);
       
       if (this.isAllChows(melds)) {
@@ -377,5 +413,23 @@ export class MahjongScorer {
     // Apply any additional modifiers based on win conditions
     // For now, just return base score
     return finalScore;
+  }
+
+  private static detectKongs(tiles: Tile[]): Kong[] {
+    const tileCounts = this.countTiles(tiles);
+    const kongs: Kong[] = [];
+
+    for (const [tileKey, count] of Array.from(tileCounts.entries())) {
+      if (count === 4) {
+        // For now, assume all kongs are concealed unless specified otherwise
+        // In a real implementation, this would depend on game state/meld tracking
+        kongs.push({
+          tileType: tileKey,
+          concealed: true
+        });
+      }
+    }
+
+    return kongs;
   }
 }
