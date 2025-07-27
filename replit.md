@@ -103,12 +103,24 @@ Located in `client/src/lib/`:
 - **Type Safety**: Shared types between client and server via `shared/` directory
 - **Path Aliases**: Clean imports using TypeScript path mapping
 
+### Recent Changes (January 2025)
+
+- **Kong Support**: Implemented proper Hong Kong mahjong kong (槓) handling
+  - Auto-detection when 4 identical tiles selected
+  - Dynamic tile limit adjustment (14 + number of kongs)
+  - Visual indicators with orange highlighting and "K" badges
+  - Concealed kongs: No faan points (authentic HK rules)
+  - Exposed kongs: 1 faan each (when implemented)
+- **Scoring Accuracy**: Corrected faan calculation to match authentic HK mahjong rules
+- **UI Enhancements**: Real-time kong detection with visual feedback
+
 ### Key Architectural Decisions
 
 1. **Monorepo Structure**: Single repository with shared types reduces complexity
 2. **In-Memory Development**: Faster iteration without database setup requirements
-3. **Real-time Scoring**: Enhanced UX through immediate feedback
+3. **Real-time Scoring**: Enhanced UX through immediate feedback with kong detection
 4. **Type-First Design**: Zod schemas ensure runtime type safety
 5. **Component Library**: shadcn/ui provides consistent, accessible UI patterns
+6. **Authentic Scoring**: Implements genuine Hong Kong mahjong rules accurately
 
 The application prioritizes developer experience with fast builds, type safety, and hot reloading while maintaining production readiness through proper error handling, validation, and deployment configuration.

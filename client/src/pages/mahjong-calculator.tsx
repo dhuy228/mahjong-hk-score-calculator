@@ -444,7 +444,7 @@ export default function MahjongCalculator() {
                           Valid winning hand detected!
                           {winConditions.kongs > 0 && (
                             <span className="block text-orange-700 text-xs mt-1">
-                              Including {winConditions.kongs} Kong{winConditions.kongs > 1 ? 's' : ''} (+{winConditions.kongs * 2} faan)
+                              Including {winConditions.kongs} Kong{winConditions.kongs > 1 ? 's' : ''} (concealed kongs give no faan)
                             </span>
                           )}
                         </AlertDescription>

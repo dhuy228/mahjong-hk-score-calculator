@@ -99,13 +99,6 @@ export class MahjongScorer {
       faan: 1,
       description: 'Each exposed kong (melded from discard)',
       detected: false
-    },
-    {
-      name: '暗槓',
-      englishName: 'Concealed Kong',
-      faan: 2,
-      description: 'Each concealed kong (self-drawn)',
-      detected: false
     }
   ];
 
@@ -246,18 +239,10 @@ export class MahjongScorer {
 
     // Detect and score kongs
     const kongs = this.detectKongs(tiles);
-    const concealedKongs = kongs.filter(kong => kong.concealed);
     const exposedKongs = kongs.filter(kong => !kong.concealed);
 
-    // Add faan for concealed kongs (2 faan each)
-    if (concealedKongs.length > 0) {
-      const concealedKongPattern = patterns.find(p => p.englishName === 'Concealed Kong')!;
-      concealedKongPattern.detected = true;
-      concealedKongPattern.faan = 2 * concealedKongs.length;
-      concealedKongPattern.description = `${concealedKongs.length} concealed kong${concealedKongs.length > 1 ? 's' : ''} (2 faan each)`;
-    }
-
-    // Add faan for exposed kongs (1 faan each)
+    // Add faan for exposed kongs only (1 faan each)
+    // Concealed kongs don't give faan points in HK mahjong
     if (exposedKongs.length > 0) {
       const exposedKongPattern = patterns.find(p => p.englishName === 'Exposed Kong')!;
       exposedKongPattern.detected = true;
