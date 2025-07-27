@@ -111,8 +111,18 @@ Located in `client/src/lib/`:
   - Visual indicators with orange highlighting and "K" badges
   - Concealed kongs: No faan points (authentic HK rules)
   - Exposed kongs: 1 faan each (when implemented)
-- **Scoring Accuracy**: Corrected faan calculation to match authentic HK mahjong rules
-- **UI Enhancements**: Real-time kong detection with visual feedback
+- **Scoring Accuracy**: Updated all patterns to authentic Hong Kong faan values
+  - All Chows: 1 faan
+  - All Pongs/Kongs: 3 faan
+  - Three Kongs: 3 faan
+  - All Suit and Honors: 3 faan
+  - One Suit Only: 6 faan
+  - Little Three Dragons: 4 faan
+  - Seven Pairs: 4 faan
+  - Three Concealed Pongs + Kongs: 3 faan
+- **Enhanced Pattern Detection**: Added detection for Little Three Dragons and Three Concealed Pongs
+- **Payment System**: Implemented discard player double payment rules
+- **UI Improvements**: Concealed hand checkbox as independent condition
 
 ### Key Architectural Decisions
 

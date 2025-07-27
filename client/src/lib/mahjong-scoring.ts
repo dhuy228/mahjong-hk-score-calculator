@@ -4,30 +4,44 @@ export class MahjongScorer {
   private static readonly PATTERNS: ScoringPattern[] = [
     {
       name: '平糊',
-      englishName: 'Common Hand',
+      englishName: 'All Chows',
       faan: 1,
       description: 'Every meld is a chow (sequence)',
       detected: false
     },
     {
       name: '對對糊',
-      englishName: 'All Triplets',
+      englishName: 'All Pongs/Kongs',
       faan: 3,
       description: 'Every meld is a pung or kong',
       detected: false
     },
     {
+      name: '三槓子',
+      englishName: 'Three Kongs',
+      faan: 3,
+      description: 'Hand contains three kongs',
+      detected: false
+    },
+    {
       name: '混一色',
-      englishName: 'Mixed One Suit',
+      englishName: 'All Suit and Honors',
       faan: 3,
       description: 'Only honor tiles and one suit',
       detected: false
     },
     {
       name: '清一色',
-      englishName: 'All One Suit',
-      faan: 7,
+      englishName: 'One Suit Only',
+      faan: 6,
       description: 'Only tiles from one suit',
+      detected: false
+    },
+    {
+      name: '小三元',
+      englishName: 'Little Three Dragons',
+      faan: 4,
+      description: 'Two dragon pungs/kongs and a pair of the third dragon',
       detected: false
     },
     {
@@ -35,6 +49,13 @@ export class MahjongScorer {
       englishName: 'Seven Pairs',
       faan: 4,
       description: 'Hand consists of seven pairs',
+      detected: false
+    },
+    {
+      name: '三暗刻',
+      englishName: 'Three Concealed Pongs + Kongs',
+      faan: 3,
+      description: 'Three concealed pungs or kongs',
       detected: false
     },
     {
@@ -273,11 +294,11 @@ export class MahjongScorer {
       const melds = this.findMelds(tiles);
       
       if (this.isAllChows(melds)) {
-        patterns.find(p => p.englishName === 'Common Hand')!.detected = true;
+        patterns.find(p => p.englishName === 'All Chows')!.detected = true;
       }
       
       if (this.isAllPungs(melds)) {
-        patterns.find(p => p.englishName === 'All Triplets')!.detected = true;
+        patterns.find(p => p.englishName === 'All Pongs/Kongs')!.detected = true;
       }
     }
 
@@ -287,9 +308,24 @@ export class MahjongScorer {
     const suitCount = Array.from(suits).filter(s => s !== 'winds' && s !== 'dragons').length;
 
     if (suitCount === 1 && hasHonors) {
-      patterns.find(p => p.englishName === 'Mixed One Suit')!.detected = true;
+      patterns.find(p => p.englishName === 'All Suit and Honors')!.detected = true;
     } else if (suitCount === 1 && !hasHonors) {
-      patterns.find(p => p.englishName === 'All One Suit')!.detected = true;
+      patterns.find(p => p.englishName === 'One Suit Only')!.detected = true;
+    }
+
+    // Check for Three Kongs
+    if (winConditions.kongs.length >= 3) {
+      patterns.find(p => p.englishName === 'Three Kongs')!.detected = true;
+    }
+
+    // Check for Little Three Dragons
+    if (this.isLittleThreeDragons(tiles)) {
+      patterns.find(p => p.englishName === 'Little Three Dragons')!.detected = true;
+    }
+
+    // Check for Three Concealed Pongs + Kongs
+    if (this.hasThreeConcealedPongs(tiles, winConditions)) {
+      patterns.find(p => p.englishName === 'Three Concealed Pongs + Kongs')!.detected = true;
     }
 
     // Check dragon patterns
@@ -413,6 +449,38 @@ export class MahjongScorer {
     // Apply any additional modifiers based on win conditions
     // For now, just return base score
     return finalScore;
+  }
+
+  private static isLittleThreeDragons(tiles: Tile[]): boolean {
+    const dragonCounts = {
+      red: tiles.filter(t => t.suit === 'dragons' && t.value === 'red').length,
+      green: tiles.filter(t => t.suit === 'dragons' && t.value === 'green').length,
+      white: tiles.filter(t => t.suit === 'dragons' && t.value === 'white').length
+    };
+
+    // Little Three Dragons: two dragon pungs/kongs and a pair of the third dragon
+    const pungs = Object.values(dragonCounts).filter(count => count >= 3).length;
+    const pairs = Object.values(dragonCounts).filter(count => count === 2).length;
+    
+    return pungs === 2 && pairs === 1;
+  }
+
+  private static hasThreeConcealedPongs(tiles: Tile[], winConditions: WinConditions): boolean {
+    const tileCounts = this.countTiles(tiles);
+    let concealedPongs = 0;
+
+    // Count concealed pungs from tiles (3 of the same tile)
+    for (const count of Array.from(tileCounts.values())) {
+      if (count >= 3) {
+        concealedPongs++;
+      }
+    }
+
+    // Add concealed kongs
+    const concealedKongs = winConditions.kongs.filter(kong => kong.concealed).length;
+    concealedPongs += concealedKongs;
+
+    return concealedPongs >= 3;
   }
 
   private static detectKongs(tiles: Tile[]): Kong[] {

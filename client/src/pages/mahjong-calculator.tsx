@@ -365,7 +365,7 @@ export default function MahjongCalculator() {
                               onClick={() => removeKong(kong.id)}
                               title="Click to remove kong"
                             >
-                              {TILE_NAMES[suit as TileSuit][value as any]} ×4
+                              {(TILE_NAMES as any)[suit][value]} ×4
                               <span className="text-orange-600 font-bold">×</span>
                             </button>
                           );
