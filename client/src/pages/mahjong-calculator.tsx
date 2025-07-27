@@ -336,11 +336,24 @@ export default function MahjongCalculator() {
                     </div>
                   </div>
 
-                  {/* Active Kongs Display */}
-                  {winConditions.kongs.length > 0 && (
-                    <div className="mb-6 p-4 bg-orange-50 rounded-lg border border-orange-200">
-                      <h3 className="text-sm font-medium text-orange-700 mb-2">Active Kongs</h3>
-                      <div className="flex flex-wrap gap-2">
+                  {/* Kong Management */}
+                  <div className="mb-6 p-4 bg-orange-50 rounded-lg border border-orange-200">
+                    <div className="flex items-center mb-2">
+                      <h3 className="text-sm font-medium text-orange-700">
+                        Kongs (槓)
+                      </h3>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info size={14} className="ml-2 text-orange-400" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Manually specify which 4-tile sets are kongs</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    
+                    {winConditions.kongs.length > 0 ? (
+                      <div className="flex flex-wrap gap-2 mb-2">
                         {winConditions.kongs.map((kong) => {
                           const [suit, value] = kong.tileType.split('-');
                           return (
@@ -356,8 +369,12 @@ export default function MahjongCalculator() {
                           );
                         })}
                       </div>
+                    ) : null}
+                    
+                    <div className="text-xs text-orange-600">
+                      Select 4 identical tiles, then use the green + button to make a kong
                     </div>
-                  )}
+                  </div>
 
                   {/* Tile Selection Grids */}
                   {renderTileSelector('dots', [1,2,3,4,5,6,7,8,9], 'Dots (筒子)', 'text-red-600')}
@@ -458,27 +475,7 @@ export default function MahjongCalculator() {
                     </Select>
                   </div>
 
-                  {/* Kong Management */}
-                  <div>
-                    <Label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Kongs (槓) 
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info size={14} className="inline ml-1 text-gray-400" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Manually specify which 4-tile sets are kongs</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </Label>
-                    
 
-
-                    {/* Kong Selection Helper */}
-                    <div className="text-xs text-gray-600">
-                      To add a kong: Select 4 identical tiles, then use the + button on the tile selector
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
 
