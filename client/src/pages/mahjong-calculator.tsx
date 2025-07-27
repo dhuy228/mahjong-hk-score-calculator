@@ -516,11 +516,6 @@ export default function MahjongCalculator() {
                         <CheckCircle className="h-4 w-4 text-green-600" />
                         <AlertDescription className="text-green-800">
                           Valid winning hand detected!
-                          {winConditions.kongs.length > 0 && (
-                            <span className="block text-orange-700 text-xs mt-1">
-                              Including {winConditions.kongs.length} Kong{winConditions.kongs.length > 1 ? 's' : ''} (concealed kongs give no faan)
-                            </span>
-                          )}
                         </AlertDescription>
                       </Alert>
                     )}
