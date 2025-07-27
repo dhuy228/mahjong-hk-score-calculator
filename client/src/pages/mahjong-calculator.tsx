@@ -33,7 +33,7 @@ export default function MahjongCalculator() {
     winType: 'discard',
     playerPosition: 'east',
     prevalentWind: 'east',
-    concealed: true,
+    concealed: false,
     kongs: [],
     discardedBy: 'east'
   });
@@ -706,7 +706,7 @@ export default function MahjongCalculator() {
                           winType: 'discard',
                           playerPosition: 'east',
                           prevalentWind: 'east',
-                          concealed: true,
+                          concealed: false,
                           kongs: [],
                           discardedBy: 'east'
                         });
