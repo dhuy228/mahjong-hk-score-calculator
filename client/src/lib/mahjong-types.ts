@@ -14,7 +14,7 @@ export interface WinConditions {
   playerPosition: WindValue;
   prevalentWind: WindValue;
   concealed: boolean;
-  kongs: number; // Number of kongs in the hand
+  kongs: Kong[]; // Array of user-specified kongs
 }
 
 export interface ScoringPattern {
@@ -45,6 +45,7 @@ export interface PaymentCalculation {
 export interface Kong {
   tileType: string; // e.g., "dots-1", "winds-east"
   concealed: boolean;
+  id: string; // Unique identifier for the kong
 }
 
 export const TILE_NAMES = {

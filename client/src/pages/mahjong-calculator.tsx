@@ -33,22 +33,8 @@ export default function MahjongCalculator() {
     playerPosition: 'east',
     prevalentWind: 'east',
     concealed: true,
-    kongs: 0
+    kongs: []
   });
-
-  // Auto-detect kongs and update win conditions
-  useEffect(() => {
-    const tileCounts = new Map<string, number>();
-    selectedTiles.forEach(tile => {
-      const key = `${tile.suit}-${tile.value}`;
-      tileCounts.set(key, (tileCounts.get(key) || 0) + 1);
-    });
-
-    const kongCount = Array.from(tileCounts.values()).filter(count => count === 4).length;
-    if (kongCount !== winConditions.kongs) {
-      setWinConditions(prev => ({ ...prev, kongs: kongCount }));
-    }
-  }, [selectedTiles, winConditions.kongs]);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -90,11 +76,11 @@ export default function MahjongCalculator() {
   });
 
   const selectTile = (suit: TileSuit, value: any) => {
-    const maxTiles = 14 + winConditions.kongs;
+    const maxTiles = 14 + winConditions.kongs.length;
     if (selectedTiles.length >= maxTiles) {
       toast({
         title: "Hand Full", 
-        description: `You can only select ${maxTiles} tiles for a winning hand${winConditions.kongs > 0 ? ` (14 + ${winConditions.kongs} kong${winConditions.kongs > 1 ? 's' : ''})` : ''}.`,
+        description: `You can only select ${maxTiles} tiles for a winning hand${winConditions.kongs.length > 0 ? ` (14 + ${winConditions.kongs.length} kong${winConditions.kongs.length > 1 ? 's' : ''})` : ''}.`,
         variant: "destructive",
       });
       return;
@@ -126,12 +112,27 @@ export default function MahjongCalculator() {
     setSelectedTiles([]);
   };
 
+  // Kong management functions
+  const addKong = (suit: TileSuit, value: any, concealed: boolean = true) => {
+    const tileKey = `${suit}-${value}`;
+    const kongId = `kong-${Date.now()}-${Math.random()}`;
+    const newKong = { tileType: tileKey, concealed, id: kongId };
+    setWinConditions(prev => ({ ...prev, kongs: [...prev.kongs, newKong] }));
+  };
+
+  const removeKong = (kongId: string) => {
+    setWinConditions(prev => ({ 
+      ...prev, 
+      kongs: prev.kongs.filter(k => k.id !== kongId) 
+    }));
+  };
+
   const saveCurrentHand = () => {
-    const expectedTiles = 14 + winConditions.kongs;
+    const expectedTiles = 14 + winConditions.kongs.length;
     if (selectedTiles.length !== expectedTiles) {
       toast({
         title: "Invalid Hand",
-        description: `Please select exactly ${expectedTiles} tiles${winConditions.kongs > 0 ? ` (including ${winConditions.kongs} kong${winConditions.kongs > 1 ? 's' : ''})` : ''} before saving.`,
+        description: `Please select exactly ${expectedTiles} tiles${winConditions.kongs.length > 0 ? ` (including ${winConditions.kongs.length} kong${winConditions.kongs.length > 1 ? 's' : ''})` : ''} before saving.`,
         variant: "destructive",
       });
       return;
@@ -154,39 +155,70 @@ export default function MahjongCalculator() {
       <div className="grid grid-cols-9 gap-2">
         {values.map((value) => {
           const existingCount = selectedTiles.filter(t => t.suit === suit && t.value === value).length;
-          const maxTiles = 14 + winConditions.kongs;
+          const maxTiles = 14 + winConditions.kongs.length;
           const isDisabled = existingCount >= 4 || selectedTiles.length >= maxTiles;
+          const tileKey = `${suit}-${value}`;
+          const isKong = winConditions.kongs.some(k => k.tileType === tileKey);
+          const canMakeKong = existingCount === 4 && !isKong;
           
           return (
-            <TooltipProvider key={`${suit}-${value}`}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className={`
-                      w-10 h-14 border-2 rounded-lg flex items-center justify-center text-sm font-medium
-                      transition-all duration-200 user-select-none
-                      ${isDisabled 
-                        ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed' 
-                        : 'border-gray-300 bg-white hover:border-primary hover:-translate-y-1 hover:shadow-lg cursor-pointer'
-                      }
-                      ${colorClass}
-                    `}
-                    onClick={() => !isDisabled && selectTile(suit, value)}
-                    disabled={isDisabled}
-                  >
-                    {TILE_NAMES[suit][value as keyof typeof TILE_NAMES[typeof suit]]}
-                    {existingCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                        {existingCount}
-                      </span>
-                    )}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{suit} {value} ({existingCount}/4)</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div key={`${suit}-${value}`} className="relative">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      className={`
+                        w-10 h-14 border-2 rounded-lg flex items-center justify-center text-sm font-medium
+                        transition-all duration-200 user-select-none relative
+                        ${isDisabled 
+                          ? 'border-gray-200 bg-gray-50 text-gray-400 cursor-not-allowed' 
+                          : 'border-gray-300 bg-white hover:border-primary hover:-translate-y-1 hover:shadow-lg cursor-pointer'
+                        }
+                        ${isKong ? 'border-orange-500 bg-orange-100' : ''}
+                        ${colorClass}
+                      `}
+                      onClick={() => !isDisabled && selectTile(suit, value)}
+                      disabled={isDisabled}
+                    >
+                      {TILE_NAMES[suit][value as keyof typeof TILE_NAMES[typeof suit]]}
+                      {existingCount > 0 && (
+                        <span className="absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                          {existingCount}
+                        </span>
+                      )}
+                      {isKong && (
+                        <span className="absolute -bottom-1 -right-1 bg-orange-600 text-white text-xs rounded-full w-3 h-3 flex items-center justify-center leading-none">
+                          K
+                        </span>
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{suit} {value} ({existingCount}/4){isKong ? ' - Kong' : ''}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              
+              {/* Kong Add Button */}
+              {canMakeKong && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        className="absolute -bottom-1 -left-1 w-4 h-4 bg-green-600 text-white text-xs rounded-full flex items-center justify-center hover:bg-green-700 transition-colors"
+                        onClick={() => addKong(suit, value, true)}
+                        title="Make Kong"
+                      >
+                        +
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Make Kong from these 4 tiles</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+            </div>
           );
         })}
       </div>
@@ -246,10 +278,10 @@ export default function MahjongCalculator() {
                     <h2 className="text-lg font-semibold text-gray-900">Select Your Winning Hand</h2>
                     <div className="flex items-center space-x-2">
                       <span className="text-sm text-gray-600">
-                        Selected: {selectedTiles.length}/{14 + winConditions.kongs}
-                        {winConditions.kongs > 0 && (
+                        Selected: {selectedTiles.length}/{14 + winConditions.kongs.length}
+                        {winConditions.kongs.length > 0 && (
                           <span className="ml-2 text-orange-600 font-medium">
-                            ({winConditions.kongs} Kong{winConditions.kongs > 1 ? 's' : ''})
+                            ({winConditions.kongs.length} Kong{winConditions.kongs.length > 1 ? 's' : ''})
                           </span>
                         )}
                       </span>
@@ -272,10 +304,9 @@ export default function MahjongCalculator() {
                         <div className="text-sm text-gray-500">Click tiles below to add to your hand</div>
                       ) : (
                         selectedTiles.map((tile) => {
-                          // Check if this tile is part of a kong
+                          // Check if this tile is part of a user-specified kong
                           const tileKey = `${tile.suit}-${tile.value}`;
-                          const tileCount = selectedTiles.filter(t => `${t.suit}-${t.value}` === tileKey).length;
-                          const isKong = tileCount === 4;
+                          const isPartOfKong = winConditions.kongs.some(kong => kong.tileType === tileKey);
                           
                           return (
                             <button
@@ -283,17 +314,17 @@ export default function MahjongCalculator() {
                               className={`
                                 w-8 h-11 border rounded text-xs font-medium
                                 hover:bg-red-50 cursor-pointer transition-colors relative
-                                ${isKong 
+                                ${isPartOfKong 
                                   ? 'border-orange-500 bg-orange-100' 
                                   : 'border-primary bg-blue-50'
                                 }
                                 ${TILE_COLORS[tile.suit]}
                               `}
                               onClick={() => removeTile(tile.id)}
-                              title={isKong ? "Kong - Click to remove" : "Click to remove"}
+                              title={isPartOfKong ? "Part of Kong - Click to remove" : "Click to remove"}
                             >
                               {TILE_NAMES[tile.suit][tile.value as keyof typeof TILE_NAMES[typeof tile.suit]]}
-                              {isKong && (
+                              {isPartOfKong && (
                                 <span className="absolute -top-1 -right-1 bg-orange-600 text-white text-xs rounded-full w-3 h-3 flex items-center justify-center text-xs leading-none">
                                   K
                                 </span>
@@ -384,7 +415,7 @@ export default function MahjongCalculator() {
                   </div>
 
                   {/* Prevalent Wind */}
-                  <div>
+                  <div className="mb-4">
                     <Label className="text-sm font-medium text-gray-700 mb-2 block">Prevalent Wind</Label>
                     <Select
                       value={winConditions.prevalentWind}
@@ -403,6 +434,49 @@ export default function MahjongCalculator() {
                       </SelectContent>
                     </Select>
                   </div>
+
+                  {/* Kong Management */}
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                      Kongs (槓) 
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info size={14} className="inline ml-1 text-gray-400" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Manually specify which 4-tile sets are kongs</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </Label>
+                    
+                    {/* Current Kongs Display */}
+                    {winConditions.kongs.length > 0 && (
+                      <div className="mb-2 p-2 bg-orange-50 rounded border border-orange-200">
+                        <div className="text-xs text-orange-700 mb-1">Active Kongs:</div>
+                        <div className="flex flex-wrap gap-1">
+                          {winConditions.kongs.map((kong) => {
+                            const [suit, value] = kong.tileType.split('-');
+                            return (
+                              <button
+                                key={kong.id}
+                                className="px-2 py-1 bg-orange-200 text-orange-800 text-xs rounded flex items-center gap-1 hover:bg-orange-300"
+                                onClick={() => removeKong(kong.id)}
+                                title="Click to remove kong"
+                              >
+                                {TILE_NAMES[suit as TileSuit][value as keyof typeof TILE_NAMES[typeof suit]]} ×4
+                                <span className="text-orange-600">×</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Kong Selection Helper */}
+                    <div className="text-xs text-gray-600">
+                      To add a kong: Select 4 identical tiles, then use the + button on the tile selector
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -418,14 +492,14 @@ export default function MahjongCalculator() {
 
                   {/* Hand Status */}
                   <div className="mb-4">
-                    {selectedTiles.length !== (14 + winConditions.kongs) ? (
+                    {selectedTiles.length !== (14 + winConditions.kongs.length) ? (
                       <Alert>
                         <Info className="h-4 w-4" />
                         <AlertDescription>
-                          Select {14 + winConditions.kongs} tiles to calculate score
-                          {winConditions.kongs > 0 && (
+                          Select {14 + winConditions.kongs.length} tiles to calculate score
+                          {winConditions.kongs.length > 0 && (
                             <span className="block text-orange-600 text-xs mt-1">
-                              {winConditions.kongs} Kong{winConditions.kongs > 1 ? 's' : ''} detected - need {winConditions.kongs} extra tile{winConditions.kongs > 1 ? 's' : ''}
+                              {winConditions.kongs.length} Kong{winConditions.kongs.length > 1 ? 's' : ''} specified - need {winConditions.kongs.length} extra tile{winConditions.kongs.length > 1 ? 's' : ''}
                             </span>
                           )}
                         </AlertDescription>
@@ -442,9 +516,9 @@ export default function MahjongCalculator() {
                         <CheckCircle className="h-4 w-4 text-green-600" />
                         <AlertDescription className="text-green-800">
                           Valid winning hand detected!
-                          {winConditions.kongs > 0 && (
+                          {winConditions.kongs.length > 0 && (
                             <span className="block text-orange-700 text-xs mt-1">
-                              Including {winConditions.kongs} Kong{winConditions.kongs > 1 ? 's' : ''} (concealed kongs give no faan)
+                              Including {winConditions.kongs.length} Kong{winConditions.kongs.length > 1 ? 's' : ''} (concealed kongs give no faan)
                             </span>
                           )}
                         </AlertDescription>
@@ -557,7 +631,7 @@ export default function MahjongCalculator() {
                     <Button 
                       className="w-full" 
                       onClick={saveCurrentHand}
-                      disabled={selectedTiles.length !== (14 + winConditions.kongs) || saveHandMutation.isPending}
+                      disabled={selectedTiles.length !== (14 + winConditions.kongs.length) || saveHandMutation.isPending}
                     >
                       <Save className="mr-2" size={16} />
                       Save This Hand
@@ -578,7 +652,7 @@ export default function MahjongCalculator() {
                           playerPosition: 'east',
                           prevalentWind: 'east',
                           concealed: true,
-                          kongs: 0
+                          kongs: []
                         });
                       }}
                     >

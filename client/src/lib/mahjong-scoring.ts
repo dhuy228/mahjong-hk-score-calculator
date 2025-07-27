@@ -103,7 +103,7 @@ export class MahjongScorer {
   ];
 
   static scoreHand(tiles: Tile[], winConditions: WinConditions): ScoringResult {
-    const expectedTiles = 14 + winConditions.kongs; // Each kong adds 1 extra tile
+    const expectedTiles = 14 + winConditions.kongs.length; // Each kong adds 1 extra tile
     if (tiles.length !== expectedTiles) {
       return {
         patterns: [],
@@ -111,7 +111,7 @@ export class MahjongScorer {
         baseScore: 0,
         finalScore: 0,
         isValidHand: false,
-        errorMessage: `Invalid hand size: ${tiles.length} tiles (expected ${expectedTiles} with ${winConditions.kongs} kong${winConditions.kongs !== 1 ? 's' : ''})`
+        errorMessage: `Invalid hand size: ${tiles.length} tiles (expected ${expectedTiles} with ${winConditions.kongs.length} kong${winConditions.kongs.length !== 1 ? 's' : ''})`
       };
     }
 
@@ -237,9 +237,8 @@ export class MahjongScorer {
       return patterns; // Special hand, no other patterns count
     }
 
-    // Detect and score kongs
-    const kongs = this.detectKongs(tiles);
-    const exposedKongs = kongs.filter(kong => !kong.concealed);
+    // Score user-specified kongs
+    const exposedKongs = winConditions.kongs.filter(kong => !kong.concealed);
 
     // Add faan for exposed kongs only (1 faan each)
     // Concealed kongs don't give faan points in HK mahjong
@@ -251,9 +250,9 @@ export class MahjongScorer {
     }
 
     // Check for Seven Pairs (only if no kongs)
-    if (winConditions.kongs === 0 && this.isSevenPairs(tiles)) {
+    if (winConditions.kongs.length === 0 && this.isSevenPairs(tiles)) {
       patterns.find(p => p.englishName === 'Seven Pairs')!.detected = true;
-    } else if (winConditions.kongs === 0) {
+    } else if (winConditions.kongs.length === 0) {
       // Check for regular hand patterns (only if no kongs for simplicity)
       const melds = this.findMelds(tiles);
       
@@ -410,7 +409,8 @@ export class MahjongScorer {
         // In a real implementation, this would depend on game state/meld tracking
         kongs.push({
           tileType: tileKey,
-          concealed: true
+          concealed: true,
+          id: `auto-kong-${tileKey}-${Date.now()}`
         });
       }
     }
