@@ -65,7 +65,7 @@ export const TILE_NAMES = {
     east: '東', south: '南', west: '西', north: '北'
   },
   dragons: {
-    red: '中', green: '發', white: '白'
+    red: '中🀄︎', green: '發🀅', white: '白🀆'
   }
 };
 

@@ -152,7 +152,7 @@ export default function MahjongCalculator() {
         <span className={`w-3 h-3 rounded-full mr-2 ${colorClass.replace('text-', 'bg-')}`}></span>
         {title}
       </h3>
-      <div className="grid grid-cols-9 gap-2">
+      <div className={`grid gap-2 ${suit === 'winds' || suit === 'dragons' ? 'grid-cols-4' : 'grid-cols-9'}`}>
         {values.map((value) => {
           const existingCount = selectedTiles.filter(t => t.suit === suit && t.value === value).length;
           const maxTiles = 14 + winConditions.kongs.length;
