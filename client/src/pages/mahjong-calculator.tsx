@@ -336,6 +336,29 @@ export default function MahjongCalculator() {
                     </div>
                   </div>
 
+                  {/* Active Kongs Display */}
+                  {winConditions.kongs.length > 0 && (
+                    <div className="mb-6 p-4 bg-orange-50 rounded-lg border border-orange-200">
+                      <h3 className="text-sm font-medium text-orange-700 mb-2">Active Kongs</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {winConditions.kongs.map((kong) => {
+                          const [suit, value] = kong.tileType.split('-');
+                          return (
+                            <button
+                              key={kong.id}
+                              className="px-3 py-1 bg-orange-200 text-orange-800 text-sm rounded flex items-center gap-2 hover:bg-orange-300 transition-colors"
+                              onClick={() => removeKong(kong.id)}
+                              title="Click to remove kong"
+                            >
+                              {TILE_NAMES[suit as TileSuit][value as keyof typeof TILE_NAMES[typeof suit]]} ×4
+                              <span className="text-orange-600 font-bold">×</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Tile Selection Grids */}
                   {renderTileSelector('dots', [1,2,3,4,5,6,7,8,9], 'Dots (筒子)', 'text-red-600')}
                   {renderTileSelector('bamboo', [1,2,3,4,5,6,7,8,9], 'Bamboo (索子)', 'text-green-600')}
@@ -449,28 +472,7 @@ export default function MahjongCalculator() {
                       </Tooltip>
                     </Label>
                     
-                    {/* Current Kongs Display */}
-                    {winConditions.kongs.length > 0 && (
-                      <div className="mb-2 p-2 bg-orange-50 rounded border border-orange-200">
-                        <div className="text-xs text-orange-700 mb-1">Active Kongs:</div>
-                        <div className="flex flex-wrap gap-1">
-                          {winConditions.kongs.map((kong) => {
-                            const [suit, value] = kong.tileType.split('-');
-                            return (
-                              <button
-                                key={kong.id}
-                                className="px-2 py-1 bg-orange-200 text-orange-800 text-xs rounded flex items-center gap-1 hover:bg-orange-300"
-                                onClick={() => removeKong(kong.id)}
-                                title="Click to remove kong"
-                              >
-                                {TILE_NAMES[suit as TileSuit][value as keyof typeof TILE_NAMES[typeof suit]]} ×4
-                                <span className="text-orange-600">×</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
+
 
                     {/* Kong Selection Helper */}
                     <div className="text-xs text-gray-600">
