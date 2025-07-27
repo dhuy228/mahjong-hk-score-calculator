@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { 
@@ -33,7 +34,8 @@ export default function MahjongCalculator() {
     playerPosition: 'east',
     prevalentWind: 'east',
     concealed: true,
-    kongs: []
+    kongs: [],
+    discardedBy: 'east'
   });
 
   const { toast } = useToast();
@@ -363,7 +365,7 @@ export default function MahjongCalculator() {
                               onClick={() => removeKong(kong.id)}
                               title="Click to remove kong"
                             >
-                              {TILE_NAMES[suit as TileSuit][value as keyof typeof TILE_NAMES[typeof suit]]} ×4
+                              {TILE_NAMES[suit as TileSuit][value as any]} ×4
                               <span className="text-orange-600 font-bold">×</span>
                             </button>
                           );
@@ -432,6 +434,66 @@ export default function MahjongCalculator() {
                       </div>
                     </RadioGroup>
                   </div>
+
+                  {/* Discard-specific options */}
+                  {winConditions.winType === 'discard' && (
+                    <div className="mb-4 p-3 bg-blue-50 rounded border border-blue-200">
+                      <div className="space-y-3">
+                        {/* Who discarded */}
+                        <div>
+                          <Label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Who discarded your winning tile?
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info size={14} className="inline ml-1 text-gray-400" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>This player pays double the points</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </Label>
+                          <Select
+                            value={winConditions.discardedBy || 'east'}
+                            onValueChange={(value: any) => 
+                              setWinConditions({...winConditions, discardedBy: value})
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="east">East Player (東家)</SelectItem>
+                              <SelectItem value="south">South Player (南家)</SelectItem>
+                              <SelectItem value="west">West Player (西家)</SelectItem>
+                              <SelectItem value="north">North Player (北家)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        {/* Concealed hand */}
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            id="concealed"
+                            checked={winConditions.concealed}
+                            onCheckedChange={(checked) => 
+                              setWinConditions({...winConditions, concealed: !!checked})
+                            }
+                          />
+                          <Label htmlFor="concealed" className="text-sm">
+                            Concealed Hand (門前清)
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info size={14} className="inline ml-1 text-gray-400" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Hand has no exposed melds (chows, pungs, or kongs)</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </Label>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Player Position */}
                   <div className="mb-4">
@@ -646,7 +708,8 @@ export default function MahjongCalculator() {
                           playerPosition: 'east',
                           prevalentWind: 'east',
                           concealed: true,
-                          kongs: []
+                          kongs: [],
+                          discardedBy: 'east'
                         });
                       }}
                     >

@@ -15,6 +15,7 @@ export interface WinConditions {
   prevalentWind: WindValue;
   concealed: boolean;
   kongs: Kong[]; // Array of user-specified kongs
+  discardedBy?: WindValue; // Which player discarded the winning tile (for discard wins only)
 }
 
 export interface ScoringPattern {

@@ -182,6 +182,22 @@ export class MahjongScorer {
       southPayment *= 2;
       westPayment *= 2;
       northPayment *= 2;
+    } else if (winConditions.winType === 'discard' && winConditions.discardedBy) {
+      // Discard win: the player who discarded pays double
+      switch (winConditions.discardedBy) {
+        case 'east':
+          eastPayment *= 2;
+          break;
+        case 'south':
+          southPayment *= 2;
+          break;
+        case 'west':
+          westPayment *= 2;
+          break;
+        case 'north':
+          northPayment *= 2;
+          break;
+      }
     }
 
     // If player is dealer (East), all payments are doubled
