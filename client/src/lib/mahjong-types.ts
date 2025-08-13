@@ -12,7 +12,7 @@ export interface Tile {
 export interface WinConditions {
   winType: 'discard' | 'selfdraw';
   playerPosition: WindValue;
-  prevalentWind: WindValue;
+  roundWind: WindValue;
   concealed: boolean;
   kongs: Kong[]; // Array of user-specified kongs
   discardedBy?: WindValue; // Which player discarded the winning tile (for discard wins only)

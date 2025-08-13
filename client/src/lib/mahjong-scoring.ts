@@ -61,7 +61,7 @@ export class MahjongScorer {
     {
       name: '門前清',
       englishName: 'Concealed Hand',
-      faan: 1,
+      faan: 0,
       description: 'No exposed melds',
       detected: false
     },
@@ -95,9 +95,9 @@ export class MahjongScorer {
     },
     {
       name: '圈風牌',
-      englishName: 'Prevalent Wind',
+      englishName: 'Round Wind',
       faan: 1,
-      description: 'Pung or kong of prevalent wind',
+      description: 'Pung or kong of round wind',
       detected: false
     },
     {
@@ -206,9 +206,6 @@ export class MahjongScorer {
     } else if (winConditions.winType === 'discard' && winConditions.discardedBy) {
       // Discard win: the player who discarded pays double
       switch (winConditions.discardedBy) {
-        case 'east':
-          eastPayment *= 2;
-          break;
         case 'south':
           southPayment *= 2;
           break;
@@ -217,6 +214,9 @@ export class MahjongScorer {
           break;
         case 'north':
           northPayment *= 2;
+          break;
+        case 'east':
+          eastPayment *= 2;
           break;
       }
     }
@@ -292,6 +292,10 @@ export class MahjongScorer {
     } else if (winConditions.kongs.length === 0) {
       // Check for regular hand patterns (only if no kongs for simplicity)
       const melds = this.findMelds(tiles);
+
+      //Debug
+      console.log('Input tiles:', tiles);
+      console.log('CheckedMelds:', melds);
       
       if (this.isAllChows(melds)) {
         patterns.find(p => p.englishName === 'All Chows')!.detected = true;
@@ -373,25 +377,98 @@ export class MahjongScorer {
     
     return pairFound;
   }
-
+  
   private static isSevenPairs(tiles: Tile[]): boolean {
-    const tileCounts = this.countTiles(tiles);
-    return tileCounts.size === 7 && Array.from(tileCounts.values()).every(count => count === 2);
+    const idCounts = new Map<string, number>();
+    tiles.forEach(tile => {
+      idCounts.set(tile.id, (idCounts.get(tile.id) || 0) + 1);
+    });
+
+    return idCounts.size === 7 && 
+           Array.from(idCounts.values()).every(count => count === 2);
   }
 
   private static findMelds(tiles: Tile[]): string[] {
-    // Simplified meld detection - in a real implementation this would be more complex
-    return [];
+    const melds: string[] = [];
+    const tileGroups = this.groupTilesByType(tiles);
+
+    // Find pungs/kongs (3 or 4 identical tiles)
+    for (const [tileKey, tileList] of tileGroups.entries()) {
+      if (tileList.length >= 3) {
+        // Handle kongs (4 identical tiles)
+        if (tileList.length === 4) {
+          melds.push(`kong:${tileKey}`);
+        } else if (tileList.length === 3) {
+          melds.push(`pung:${tileKey}`);
+        }
+      }
+    }
+
+    // Find chows (sequences) - only possible with numbered suits
+    const numberedSuits: TileSuit[] = ['bamboo', 'chars', 'dots'];
+
+    for (const suit of numberedSuits) {
+      const suitTiles = tiles.filter(tile => tile.suit === suit);
+      const sequences = this.findSequences(suitTiles);
+      sequences.forEach(seq => melds.push(`chow:${seq}`));
+    }
+
+    // Debug logging
+    console.log('Input tiles:', tiles);
+    console.log('Found melds:', melds);
+
+    return melds;
+  }
+
+  private static groupTilesByType(tiles: Tile[]): Map<string, Tile[]> {
+    const groups = new Map<string, Tile[]>();
+
+    for (const tile of tiles) {
+      const key = `${tile.suit}-${tile.value}`;
+      if (!groups.has(key)) {
+        groups.set(key, []);
+      }
+      groups.get(key)!.push(tile);
+    }
+
+    return groups;
+  }
+
+  private static findSequences(suitTiles: Tile[]): string[] {
+    if (suitTiles.length < 3) return [];
+
+    const sequences: string[] = [];
+    const suit = suitTiles[0].suit;
+
+    // Sort tiles by value
+    const sortedTiles = [...suitTiles].sort((a, b) => (a.value as number) - (b.value as number));
+
+    // Check for sequences of 3 consecutive tiles
+    for (let i = 0; i <= sortedTiles.length - 3; i++) {
+      const val1 = sortedTiles[i].value as number;
+      const val2 = sortedTiles[i + 1].value as number;
+      const val3 = sortedTiles[i + 2].value as number;
+
+      if (val2 === val1 + 1 && val3 === val2 + 1) {
+        sequences.push(`${suit}-${val1}-${val2}-${val3}`);
+        // Skip the tiles we just used
+        i += 2;
+      }
+    }
+
+    return sequences;
   }
 
   private static isAllChows(melds: string[]): boolean {
-    // Placeholder - would check if all melds are sequences
-    return false;
+    // Check if all melds are sequences (chows)
+    return melds.length === 4 && melds.every(meld => meld.startsWith('chow:'));
   }
 
   private static isAllPungs(melds: string[]): boolean {
-    // Placeholder - would check if all melds are triplets
-    return false;
+    // Check if all melds are triplets/quadruplets (pungs/kongs)
+    return melds.length === 4 && melds.every(meld => 
+      meld.startsWith('pung:') || meld.startsWith('kong:')
+    );
   }
 
   private static checkDragonPatterns(tiles: Tile[], patterns: ScoringPattern[]): void {
@@ -420,9 +497,9 @@ export class MahjongScorer {
       north: tiles.filter(t => t.suit === 'winds' && t.value === 'north').length
     };
 
-    // Check prevalent wind
-    if (windCounts[winConditions.prevalentWind] >= 3) {
-      patterns.find(p => p.englishName === 'Prevalent Wind')!.detected = true;
+    // Check round wind
+    if (windCounts[winConditions.roundWind] >= 3) {
+      patterns.find(p => p.englishName === 'Round Wind')!.detected = true;
     }
 
     // Check seat wind
@@ -469,17 +546,20 @@ export class MahjongScorer {
     const tileCounts = this.countTiles(tiles);
     let concealedPongs = 0;
 
-    // Count concealed pungs from tiles (3 of the same tile)
-    for (const count of Array.from(tileCounts.values())) {
-      if (count >= 3) {
-        concealedPongs++;
+    // Check if it is concealed hands
+    if (winConditions.concealed == true) {
+      // Count concealed pungs from tiles (3 of the same tile)
+      for (const count of Array.from(tileCounts.values())) {
+        if (count >= 3) {
+          concealedPongs++;
+        }
       }
+      // Add concealed kongs
+      const concealedKongs = winConditions.kongs.filter(kong => kong.concealed).length;
+      concealedPongs += concealedKongs;
+      
     }
-
-    // Add concealed kongs
-    const concealedKongs = winConditions.kongs.filter(kong => kong.concealed).length;
-    concealedPongs += concealedKongs;
-
+    
     return concealedPongs >= 3;
   }
 
